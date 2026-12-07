@@ -1,0 +1,13 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vercel/
+
+# Local env / editor
+*.local
+.DS_Store
+__pycache__/
+
+# Artefak runtime notebook (dihasilkan di Colab, bukan bagian repo)
+/model.json
+/*.png
