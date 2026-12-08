@@ -11,3 +11,6 @@ __pycache__/
 # Artefak runtime notebook (dihasilkan di Colab, bukan bagian repo)
 /model.json
 /*.png
+
+# Third-party design skill (Hallmark by Together AI) — local tool, not part of the project
+/skills/
