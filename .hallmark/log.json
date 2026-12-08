@@ -1,0 +1,19 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "genre": "playful",
+  "theme": "Arcade",
+  "prompt": "alat prediksi peluang sukses game indie di Steam — aplikasi web yang menjalankan model Gradient Boosting 100% di browser",
+  "shape": "app screen",
+  "axes": "dark/pixel/chromatic-ember",
+  "nav": "top bar, wordmark left, Colab link right",
+  "footer": "one-line colophon",
+  "signature": "the live gauge with its Silkscreen score",
+  "imagery": "none — app screen, no photo slots",
+  "hero": "none — app screen",
+  "sections": "top bar, sample-model banner, title block, pipeline flow, form workbench, score rail, insight list, model card, colophon",
+  "date": "2026-12-08"
+ }
+]

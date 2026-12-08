@@ -1,0 +1,24 @@
+{
+ "scanned": "2026-12-08",
+ "findings": {
+  "fonts": "no font package; system stack 'Segoe UI', system-ui, -apple-system (webapp/src/App.vue:256, scoped style); index.html had no font link",
+  "palette": "43 hardcoded hex literals in webapp/src/App.vue style block (e.g. #1f2937, #374151; gradient text #60a5fa→#a78bfa at :264); no token system",
+  "motion": "none — no motion library; plain CSS transitions only",
+  "spacing": "ad-hoc px/rem values, no scale (page max-width 1100px at App.vue:253)",
+  "framework": "Vue 3 + Vite 6 (webapp/package.json), single-file App.vue, sample model served from webapp/public/model.json, inference in webapp/src/inference.js"
+ },
+ "preserve": [
+  "content: every claim, label, hint, list item and disclaimer as written",
+  "wiring: Colab href, chip toggle handler, all form fields and ids, /src/main.js script",
+  "logic: webapp/src/inference.js + public/model.json pipeline (parity-verified)",
+  "framework: Vue 3 + Vite, base './' for sub-path hosting"
+ ],
+ "introduce": [
+  "shape: app screen (flow.md § App screens)",
+  "theme: Arcade (deal 2/3, seed alat-prediksi-peluang-sukses-5aae·c688cab3·2026-12-08·r0)",
+  "webapp/src/tokens.css + webapp/src/base.css (scaffold, redesign: full, scope app)",
+  "stamp + gates discipline (genre playful)",
+  "@fontsource Bungee/Chivo/Silkscreen local faces (no external font requests)",
+  "states: loading skeleton, error banner, sample banner, full"
+ ]
+}

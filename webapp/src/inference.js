@@ -29,7 +29,7 @@ export function zoneOf(model, p) {
       key: 'high',
       label: 'Potensi Tinggi',
       color: '#22c55e',
-      desc: 'Konsep ini berada di atas persentil 60 data latih — peluang mencapai ≥ 20.000 owner tergolong baik berdasarkan pola historis.',
+      desc: 'Konsep ini berada di atas persentil 60 data latih, jadi peluang mencapai ≥ 20.000 owner tergolong baik berdasarkan pola historis.',
     }
   }
   if (p >= model.warn) {
