@@ -322,7 +322,7 @@ legend { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink-2);
 .chip.on:hover { background: var(--color-accent); translate: -1px -1px; box-shadow: 4px 4px 0 var(--color-accent-2); }
 .chip:disabled { opacity: 0.55; cursor: not-allowed; translate: none; box-shadow: none; }
 
-.row { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); margin-top: var(--space-sm); align-items: flex-end; }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); margin-top: var(--space-sm); align-items: flex-start; }
 .row:first-of-type { margin-top: 0; }
 .field { display: flex; flex-direction: column; gap: var(--space-2xs); font-size: var(--text-sm); font-weight: 700; color: var(--color-ink-2); flex: 1; min-width: 140px; }
 .field input, .field select { height: 36px; background: var(--color-paper); color: var(--color-ink); border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-pill); padding: 0 var(--space-sm); font-family: var(--font-body); font-size: var(--text-md); outline: 2px solid transparent; outline-offset: -3px;
