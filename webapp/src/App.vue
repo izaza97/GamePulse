@@ -65,7 +65,6 @@ const result = computed(() => {
   return { p, score: p * 100, zone: zoneOf(model.value, p) }
 })
 
-const isSampleModel = computed(() => model.value?.source === 'synthetic-sample')
 const modelSizeKB = computed(() => model.value ? Math.round(JSON.stringify(model.value).length / 1024) : 0)
 
 onMounted(async () => {
@@ -95,19 +94,9 @@ onMounted(async () => {
     <div class="container main-col">
       <main>
         <div v-if="loadError" class="banner error" role="alert">{{ loadError }}</div>
-        <div v-else-if="isSampleModel" class="banner warn" role="status">
-          Anda sedang memakai <b>model contoh (hasil uji)</b>. Jalankan
-          <code>GamePulse_Part2.ipynb</code> di Colab dengan data Kaggle asli, unduh
-          <code>model.json</code>, lalu ganti file di <code>webapp/public/model.json</code>.
-        </div>
 
         <div class="screen-head">
           <h1>Prediksi Potensi Sukses<br />Game Indie di Steam</h1>
-          <p class="lede">
-            Sistem pendukung keputusan untuk studio game: model Gradient Boosting hasil training
-            <b>Google Colab</b> diekspor ke <b>model.json</b> dan dijalankan
-            <b>100% di browser ini</b> (tanpa server, tanpa API).
-          </p>
           <div class="flow">
             <span class="flow-node">Google Colab</span>
             <span class="flow-arrow" aria-hidden="true">→</span>
@@ -273,13 +262,12 @@ onMounted(async () => {
 
 <style scoped>
 /* Hallmark · shape: app screen · genre: playful · theme: Arcade (deal 2/3, seed alat-prediksi-peluang-sukses-5aae·c688cab3·2026-12-08·r0) · redesign: full
- * nav: top bar, wordmark left, Colab link right · footer: one-line colophon · signature: the live gauge with its Silkscreen score · states: loading, error, sample, full · arcade: ember/grille
+ * nav: top bar, wordmark left, Colab link right · footer: one-line colophon · signature: the live gauge with its Silkscreen score · states: loading, error, full · arcade: ember/grille
  * axes: dark/pixel/chromatic-ember · posture: full-palette · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a form beside a gauge is a familiar tool shape; the ember sample band, the CRT score well and the Colab pipeline tie it to this project */
 /* Hallmark · reworded the "GamePulse" badge and the insight and warning openers to words · 30a names the emoji, 54 the eyebrow */
 /* Hallmark · reworded em and en dashes in the title, lede, hint, price note, threshold note and zone copy to commas · 19 names the dash */
 /* Hallmark · reworded the footer's middle dots to sentences and moved the Colab link into the nav · 63 names template punctuation */
-/* Hallmark · dismissed 23 · the ember warn band is the theme's declared full-palette posture, one band per page */
 
 .screen { min-height: 100dvh; display: flex; flex-direction: column; }
 
@@ -296,8 +284,6 @@ onMounted(async () => {
 /* ---- screen head ---- */
 .screen-head { margin-bottom: var(--space-xl); }
 .screen-head h1 { color: var(--color-ink); text-shadow: -1.5px 0 0 var(--color-crt-r), 1.5px 0 0 var(--color-crt-c); }
-.lede { font-size: var(--text-lg); line-height: 1.5; max-width: 65ch; color: var(--color-ink-2); margin-top: var(--space-md); text-wrap: pretty; }
-.lede b { font-weight: 700; color: var(--color-ink); }
 
 .flow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-top: var(--space-md); }
 .flow-node { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink-2); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-2xs) var(--space-sm); }
@@ -308,8 +294,6 @@ onMounted(async () => {
 .banner { border-radius: var(--radius-card); padding: var(--space-md); margin-bottom: var(--space-lg); font-size: var(--text-sm); line-height: 1.55; }
 .banner b { font-weight: 700; }
 .banner code { font-family: var(--font-body); font-weight: 700; font-size: var(--text-xs); background: var(--color-shade); color: var(--color-accent-2); padding: 1px var(--space-xs); border-radius: var(--radius-card); }
-.banner.warn { background: var(--color-accent); border: var(--rule-bar) solid var(--color-accent-ink); color: var(--color-accent-ink); }
-.banner.warn code { background: color-mix(in oklab, var(--color-accent-ink) 16%, transparent); color: var(--color-accent-ink); }
 .banner.error { background: var(--color-paper-2); border: var(--rule-bar) solid var(--color-error); color: var(--color-ink); }
 .banner.error code { background: var(--color-shade); color: var(--color-error); }
 
