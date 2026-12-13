@@ -46,5 +46,5 @@ Colab (sel *6 · Deployment*) agar prediksi memakai data Kaggle asli.
 ## Catatan
 - Seluruh fitur bersifat **pra-rilis** (anti data leakage).
 - Prediksi berupa **estimasi peluang**, bukan jaminan kesuksesan.
-- Link Colab Part 1/2:
+- Link Colab:
   <https://colab.research.google.com/drive/1OhUNoMsweYqbERVW3nKjyDFpe0bEseof>
