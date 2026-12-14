@@ -87,7 +87,6 @@ onMounted(async () => {
     <header class="topbar">
       <div class="container topbar-inner">
         <span class="wordmark">GamePulse</span>
-        <a class="topbar-link" href="https://colab.research.google.com/drive/1OhUNoMsweYqbERVW3nKjyDFpe0bEseof" target="_blank" rel="noopener">Google Colab</a>
       </div>
     </header>
 
@@ -97,15 +96,6 @@ onMounted(async () => {
 
         <div class="screen-head">
           <h1>Prediksi Potensi Sukses<br />Game Indie di Steam</h1>
-          <div class="flow">
-            <span class="flow-node">Google Colab</span>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <span class="flow-node">model.json</span>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <span class="flow-node">Web App VueJS</span>
-            <span class="flow-arrow" aria-hidden="true">→</span>
-            <span class="flow-node flow-out">skor peluang</span>
-          </div>
         </div>
 
         <div v-if="model" class="workbench">
@@ -262,12 +252,12 @@ onMounted(async () => {
 
 <style scoped>
 /* Hallmark · shape: app screen · genre: playful · theme: Arcade (deal 2/3, seed alat-prediksi-peluang-sukses-5aae·c688cab3·2026-12-08·r0) · redesign: full
- * nav: top bar, wordmark left, Colab link right · footer: one-line colophon · signature: the live gauge with its Silkscreen score · states: loading, error, full · arcade: ember/grille
+ * nav: top bar, wordmark left · footer: one-line colophon · signature: the live gauge with its Silkscreen score · states: loading, error, full · arcade: ember/grille
  * axes: dark/pixel/chromatic-ember · posture: full-palette · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a form beside a gauge is a familiar tool shape; the ember sample band, the CRT score well and the Colab pipeline tie it to this project */
 /* Hallmark · reworded the "GamePulse" badge and the insight and warning openers to words · 30a names the emoji, 54 the eyebrow */
 /* Hallmark · reworded em and en dashes in the title, lede, hint, price note, threshold note and zone copy to commas · 19 names the dash */
-/* Hallmark · reworded the footer's middle dots to sentences and moved the Colab link into the nav · 63 names template punctuation */
+/* Hallmark · reworded the footer's middle dots to sentences · 63 names template punctuation */
 
 .screen { min-height: 100dvh; display: flex; flex-direction: column; }
 
@@ -275,9 +265,6 @@ onMounted(async () => {
 .topbar { border-bottom: var(--rule-hair) solid var(--color-rule); }
 .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 56px; padding-block: var(--space-md); }
 .wordmark { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-xl); line-height: 1.05; text-transform: uppercase; letter-spacing: var(--tracking-display); color: var(--color-ink); }
-.topbar-link { position: relative; font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent-2); text-decoration-thickness: 2px; text-underline-offset: 0.16em; white-space: nowrap; padding-block: var(--space-xs); }
-.topbar-link:hover { color: var(--color-accent-2); }
-.topbar-link:active { translate: 1px 1px; }
 
 .main-col { flex: 1; padding-block: var(--space-lg) var(--space-2xl); }
 
@@ -285,10 +272,6 @@ onMounted(async () => {
 .screen-head { margin-bottom: var(--space-xl); }
 .screen-head h1 { color: var(--color-ink); text-shadow: -1.5px 0 0 var(--color-crt-r), 1.5px 0 0 var(--color-crt-c); }
 
-.flow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-top: var(--space-md); }
-.flow-node { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink-2); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); padding: var(--space-2xs) var(--space-sm); }
-.flow-out { background: var(--color-accent); border: var(--rule-bar) solid var(--color-accent-ink); color: var(--color-accent-ink); }
-.flow-arrow { color: var(--color-muted); font-size: var(--text-sm); }
 
 /* ---- banners ---- */
 .banner { border-radius: var(--radius-card); padding: var(--space-md); margin-bottom: var(--space-lg); font-size: var(--text-sm); line-height: 1.55; }
