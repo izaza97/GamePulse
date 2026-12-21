@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GamePulse — Slide Presentasi Tugas Besar Machine Learning</title>
+<style>
+  @font-face { font-family: 'Bungee'; src: url('assets/fonts/bungee-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Chivo'; src: url('assets/fonts/chivo-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Chivo'; src: url('assets/fonts/chivo-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+  :root {
+    --bg: #12051d;
+    --panel: #1e0f2e;
+    --panel-2: #2a1740;
+    --line: #3d2757;
+    --ink: #f4ecff;
+    --dim: #a493c4;
+    --ember: #f97316;
+    --ember-ink: #201002;
+    --gold: #fbbf24;
+    --crt: #22c55e;
+    --danger: #ef4444;
+    --w: 1280px;
+    --h: 720px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Chivo', 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  .slide {
+    width: var(--w); height: var(--h);
+    flex-direction: column;
+    padding: 56px 72px 64px;
+    position: relative;
+    display: none;
+    background:
+      radial-gradient(1000px 500px at 110% -10%, rgba(249,115,22,.10), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(168,85,247,.10), transparent 60%),
+      var(--bg);
+    transform: scale(var(--s, 1));
+    transform-origin: center;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+  /* garis grille halus ala arcade */
+  .slide::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 4px);
+  }
+  .slide > * { position: relative; z-index: 1; }
+
+  .kicker {
+    font-family: 'Bungee', 'Chivo', sans-serif;
+    color: var(--ember); font-size: 15px; letter-spacing: .18em;
+    text-transform: uppercase; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .kicker::after { content: ""; height: 3px; flex: 1; background: linear-gradient(90deg, var(--ember), transparent); border-radius: 2px; }
+  h2 {
+    font-family: 'Bungee', 'Chivo', sans-serif;
+    font-size: 40px; line-height: 1.15; letter-spacing: .01em;
+    margin-bottom: 26px; text-transform: uppercase;
+    text-shadow: 3px 3px 0 rgba(249,115,22,.35), -2px -2px 0 rgba(34,197,94,.25);
+  }
+  .num {
+    position: absolute; right: 34px; bottom: 22px; z-index: 2;
+    font-family: 'Bungee', sans-serif; font-size: 14px; color: var(--dim); letter-spacing: .1em;
+  }
+  .foot {
+    position: absolute; left: 72px; bottom: 24px; z-index: 2;
+    font-size: 13px; color: var(--dim); letter-spacing: .06em;
+  }
+
+  ul.bullets { list-style: none; display: flex; flex-direction: column; gap: 15px; }
+  ul.bullets li {
+    font-size: 21px; line-height: 1.45; padding-left: 30px; position: relative; color: var(--ink);
+  }
+  ul.bullets li::before {
+    content: "▶"; position: absolute; left: 0; top: 1px;
+    color: var(--ember); font-size: 15px;
+  }
+  ul.bullets li b, ul.bullets li strong { color: var(--gold); font-weight: 700; }
+  ul.bullets li .sub { color: var(--dim); font-size: 17px; display: block; margin-top: 3px; }
+  .hl { color: var(--gold); font-weight: 700; }
+  .em { color: var(--ember); font-weight: 700; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: start; }
+  .grid2.wide-left { grid-template-columns: 7fr 5fr; }
+  .grid2.wide-right { grid-template-columns: 5fr 7fr; }
+  .col { display: flex; flex-direction: column; gap: 15px; }
+
+  .card {
+    background: var(--panel); border: 2px solid var(--line);
+    border-radius: 14px; padding: 20px 24px;
+  }
+  .card h3 {
+    font-family: 'Bungee', sans-serif; font-size: 16px; letter-spacing: .08em;
+    color: var(--ember); margin-bottom: 10px; text-transform: uppercase;
+  }
+  .card p { font-size: 18px; line-height: 1.5; color: var(--ink); }
+  .card p + p { margin-top: 8px; }
+  .card .mini { font-size: 15.5px; color: var(--dim); }
+
+  .stat-row { display: flex; gap: 18px; }
+  .stat {
+    flex: 1; background: var(--panel); border: 2px solid var(--line);
+    border-radius: 14px; padding: 18px 14px; text-align: center;
+  }
+  .stat .big {
+    font-family: 'Bungee', sans-serif; font-size: 40px; color: var(--gold);
+    line-height: 1; margin-bottom: 8px;
+  }
+  .stat .big.ember { color: var(--ember); }
+  .stat .big.crt { color: var(--crt); }
+  .stat .lbl { font-size: 15px; color: var(--dim); line-height: 1.35; }
+
+  table.metrics { width: 100%; border-collapse: collapse; font-size: 18.5px; }
+  table.metrics th, table.metrics td { padding: 12px 14px; text-align: center; border-bottom: 1.5px solid var(--line); }
+  table.metrics th {
+    font-family: 'Bungee', sans-serif; font-size: 13.5px; color: var(--dim);
+    letter-spacing: .06em; text-transform: uppercase; border-bottom: 3px solid var(--ember);
+  }
+  table.metrics td:first-child, table.metrics th:first-child { text-align: left; }
+  table.metrics tr.final td { background: rgba(249,115,22,.10); }
+  table.metrics tr.final td:first-child { color: var(--ember); font-weight: 700; }
+  table.metrics td.win { color: var(--gold); font-weight: 700; }
+
+  .crisp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .phase {
+    background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; position: relative;
+  }
+  .phase .no {
+    font-family: 'Bungee', sans-serif; font-size: 13px; color: var(--ember-ink);
+    background: var(--ember); border-radius: 8px; padding: 3px 9px; display: inline-block; margin-bottom: 9px;
+  }
+  .phase h4 { font-family: 'Bungee', sans-serif; font-size: 15px; letter-spacing: .04em; margin-bottom: 7px; text-transform: uppercase; }
+  .phase p { font-size: 15px; color: var(--dim); line-height: 1.45; }
+
+  .pipeline { display: flex; align-items: stretch; gap: 12px; margin-top: 8px; }
+  .pipe {
+    flex: 1; background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
+    padding: 18px 16px; text-align: center;
+  }
+  .pipe.hot { background: var(--ember); border-color: var(--ember); color: var(--ember-ink); }
+  .pipe .t { font-family: 'Bungee', sans-serif; font-size: 15.5px; line-height: 1.3; margin-bottom: 8px; }
+  .pipe .d { font-size: 14px; line-height: 1.4; opacity: .85; }
+  .pipe:not(.hot) .t { color: var(--gold); }
+  .pipe:not(.hot) .d { color: var(--dim); }
+  .arrow { align-self: center; font-size: 26px; color: var(--ember); font-weight: 700; }
+
+  .shot {
+    border: 3px solid var(--line); border-radius: 14px; overflow: hidden;
+    background: #000; box-shadow: 0 18px 44px rgba(0,0,0,.5);
+  }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .cap { font-size: 15px; color: var(--dim); text-align: center; margin-top: 10px; }
+
+  .steps { counter-reset: st; display: flex; flex-direction: column; gap: 13px; list-style: none; }
+  .steps li {
+    counter-increment: st; font-size: 20px; line-height: 1.45;
+    background: var(--panel); border: 2px solid var(--line); border-radius: 12px;
+    padding: 13px 18px 13px 62px; position: relative;
+  }
+  .steps li::before {
+    content: counter(st); position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-family: 'Bungee', sans-serif; font-size: 17px; color: var(--ember-ink);
+    background: var(--ember); width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  .steps li b { color: var(--gold); }
+
+  /* ---------- cover ---------- */
+  .cover { justify-content: center; align-items: flex-start; gap: 0; }
+  .cover .logo {
+    font-family: 'Bungee', sans-serif; font-size: 92px; letter-spacing: .04em;
+    text-shadow: 5px 5px 0 rgba(249,115,22,.45), -4px -4px 0 rgba(34,197,94,.3);
+    line-height: 1; margin-bottom: 18px;
+  }
+  .cover .logo .pulse { color: var(--ember); }
+  .cover .tagline { font-size: 27px; color: var(--ink); max-width: 900px; line-height: 1.4; margin-bottom: 40px; }
+  .cover .tagline b { color: var(--gold); }
+  .cover .who { font-size: 20px; color: var(--dim); line-height: 1.7; }
+  .cover .who b { color: var(--ink); }
+  .cover .chip-row { display: flex; gap: 12px; margin-top: 30px; }
+  .chip {
+    font-family: 'Bungee', sans-serif; font-size: 13.5px; letter-spacing: .06em;
+    background: var(--panel-2); border: 2px solid var(--line); color: var(--ink);
+    border-radius: 999px; padding: 9px 18px;
+  }
+  .chip.on { background: var(--ember); color: var(--ember-ink); border-color: var(--ember); }
+
+  .zone-row { display: flex; gap: 14px; }
+  .zone { flex: 1; border-radius: 12px; padding: 13px 16px; font-size: 16.5px; line-height: 1.4; }
+  .zone b { display: block; font-family: 'Bungee', sans-serif; font-size: 14.5px; margin-bottom: 5px; }
+  .zone.hi  { background: rgba(34,197,94,.14);  border: 2px solid var(--crt); }
+  .zone.hi b { color: var(--crt); }
+  .zone.mid { background: rgba(251,191,36,.12); border: 2px solid var(--gold); }
+  .zone.mid b { color: var(--gold); }
+  .zone.lo  { background: rgba(239,68,68,.13);  border: 2px solid var(--danger); }
+  .zone.lo b { color: var(--danger); }
+
+  .note {
+    margin-top: auto; font-size: 16px; color: var(--dim); background: var(--panel);
+    border-left: 4px solid var(--ember); border-radius: 0 10px 10px 0; padding: 12px 18px;
+  }
+
+  /* ---------- HUD ---------- */
+  .hud {
+    position: fixed; right: 18px; bottom: 14px; z-index: 50;
+    display: flex; align-items: center; gap: 14px;
+    font-size: 13px; color: var(--dim); user-select: none;
+  }
+  .hud .counter { font-family: 'Bungee', sans-serif; font-size: 13px; color: var(--ink); letter-spacing: .08em; }
+  .hud button {
+    background: var(--panel-2); color: var(--ink); border: 1.5px solid var(--line);
+    border-radius: 8px; font-size: 15px; padding: 5px 13px; cursor: pointer; font-family: 'Chivo', sans-serif;
+  }
+  .hud button:hover { border-color: var(--ember); color: var(--ember); }
+  .progress { position: fixed; top: 0; left: 0; height: 4px; background: var(--ember); z-index: 60; transition: width .25s ease; }
+
+  /* ---------- cetak / PDF ---------- */
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { overflow: visible; background: var(--bg); }
+    .stage { position: static; display: block; }
+    .hud, .progress { display: none !important; }
+    .slide {
+      display: flex !important; transform: none !important;
+      page-break-after: always; break-after: page;
+      box-shadow: none; margin: 0;
+    }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="stage" id="stage">
+
+  <!-- 1 · COVER -->
+  <section class="slide cover active">
+    <div class="logo">GAME<span class="pulse">PULSE</span></div>
+    <div class="tagline">Prediksi potensi sukses <b>game indie di Steam</b> — sebelum game itu diproduksi.</div>
+    <div class="who">
+      <b>Muhammad I'zaz Zauhair Suyono</b> · NPM 202343501531<br />
+      Tugas Besar Machine Learning · A.Y. 2025/2026
+    </div>
+    <div class="chip-row">
+      <span class="chip on">CRISP-DM</span>
+      <span class="chip">Gradient Boosting</span>
+      <span class="chip">Web App VueJS</span>
+      <span class="chip">Inferensi di Browser</span>
+    </div>
+    <div class="num">01</div>
+  </section>
+
+  <!-- 2 · LATAR BELAKANG -->
+  <section class="slide">
+    <div class="kicker">Latar Belakang</div>
+    <h2>Indie itu ramai, pasarnya kejam</h2>
+    <div class="stat-row" style="margin-bottom: 24px;">
+      <div class="stat"><div class="big ember">18.900</div><div class="lbl">game rilis di Steam<br />pada 2024 (+32% YoY)</div></div>
+      <div class="stat"><div class="big">$249</div><div class="lbl">median pendapatan<br />seumur hidup per game</div></div>
+      <div class="stat"><div class="big crt">&lt;10</div><div class="lbl">anggota tim studio indie<br />rata-rata · modal terbatas</div></div>
+    </div>
+    <ul class="bullets">
+      <li>Studio indie hanya sanggup menggarap <b>1–2 proyek per tahun</b> — salah pilih konsep, tutup.</li>
+      <li>Pertanyaan bisnis: <b>“Dari 10 ide konsep, mana yang paling layak diproduksi?”</b></li>
+      <li>Solusi: <span class="em">greenlight berbasis data</span>, bukan firasat.</li>
+    </ul>
+    <div class="num">02</div>
+  </section>
+
+  <!-- 3 · IDE APLIKASI -->
+  <section class="slide">
+    <div class="kicker">Ide Aplikasi</div>
+    <h2>GamePulse: klasifikasi biner peluang sukses</h2>
+    <div class="grid2">
+      <div class="col">
+        <div class="card">
+          <h3>Rumusan masalah</h3>
+          <p>Sebuah game indie dianggap <b>sukses</b> bila mencapai <span class="hl">≥ 20.000 owner</span> — ambang “terlihat di pasar” (top ~35% rilis indie).</p>
+        </div>
+        <div class="card">
+          <h3>Input — semua diketahui pra-rilis</h3>
+          <p class="mini">harga · genre · tag · kategori · platform · jumlah bahasa · kelengkapan halaman toko · bulan rilis</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3>Output</h3>
+          <p><span class="hl">Skor peluang 0–100%</span> + <b>zona keputusan</b> + <b>rekomendasi atribut</b> yang perlu diperkuat.</p>
+        </div>
+        <div class="card">
+          <h3>Kenapa machine learning?</h3>
+          <p>Pengaruh kombinasi atribut saling mengunci dan terlalu kompleks untuk aturan manual — <b>polanya dipelajari dari data</b>.</p>
+        </div>
+      </div>
+    </div>
+    <div class="num">03</div>
+  </section>
+
+  <!-- 4 · DATA -->
+  <section class="slide">
+    <div class="kicker">Data Understanding</div>
+    <h2>Steam Games Dataset — Kaggle</h2>
+    <div class="grid2 wide-left">
+      <div class="col">
+        <ul class="bullets">
+          <li>Seluruh katalog Steam — <b>39 kolom</b>, gratis CSV/JSON<br /><span class="sub">kaggle.com/datasets/fronkongames/steam-games-dataset</span></li>
+          <li>Pembersihan: filter <b>genre Indie</b>, rentang tahun relevan, <b>ambang minimal ulasan</b> agar game benar-benar terekspos pasar</li>
+          <li><b>125.855 baris mentah → ±36.600 baris</b> siap pakai → <span class="em">45 fitur</span></li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3>⚠ Prinsip anti-leakage</h3>
+          <p>Atribut <b>pasca-rilis</b> (jumlah ulasan, pendapatan) <span class="em">dilarang</span> masuk sebagai fitur — hanya dipakai untuk menyaring data.</p>
+          <p class="mini">Seluruh fitur harus sudah diketahui saat keputusan produksi diambil.</p>
+        </div>
+      </div>
+    </div>
+    <div class="num">04</div>
+  </section>
+
+  <!-- 5 · CRISP-DM -->
+  <section class="slide">
+    <div class="kicker">Metode</div>
+    <h2>Alur CRISP-DM — enam fase</h2>
+    <div class="crisp">
+      <div class="phase"><span class="no">1</span><h4>Business Understanding</h4><p>Kebutuhan studio: alat bantu greenlight berbasis data.</p></div>
+      <div class="phase"><span class="no">2</span><h4>Data Understanding</h4><p>Dataset Steam + cek integritas kolom &amp; distribusi.</p></div>
+      <div class="phase"><span class="no">3</span><h4>Data Preparation</h4><p>Filtering &amp; perancangan 45 fitur pra-rilis.</p></div>
+      <div class="phase"><span class="no">4</span><h4>Modeling</h4><p>Tiga algoritma pembanding, tuning hyperparameter.</p></div>
+      <div class="phase"><span class="no">5</span><h4>Evaluation</h4><p>ROC-AUC, F1, confusion matrix, validasi silang.</p></div>
+      <div class="phase"><span class="no">6</span><h4>Deployment</h4><p>Ekspor model → JSON → web app VueJS.</p></div>
+    </div>
+    <div class="note">Output fase 6 inilah yang menjalankan model di <b>browser</b> — tanpa server prediksi.</div>
+    <div class="num">05</div>
+  </section>
+
+  <!-- 6 · FITUR -->
+  <section class="slide">
+    <div class="kicker">Feature Engineering</div>
+    <h2>45 fitur — semuanya pra-rilis</h2>
+    <div class="grid2">
+      <div class="col">
+        <div class="card">
+          <h3>Numerik</h3>
+          <p class="mini">harga (<b>clip</b> outlier) · status gratis (price = 0) · jumlah platform · jumlah bahasa (<b>log</b>) · achievements (<b>log</b>)</p>
+        </div>
+        <div class="card">
+          <h3>Waktu</h3>
+          <p class="mini">bulan rilis (sinyal musiman pasar Steam)</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3>Kategorikal — one-hot</h3>
+          <p class="mini"><b>Genre:</b> Indie, Action, Horror, Strategy …</p>
+          <p class="mini"><b>Tag:</b> Multiplayer, Co-op, Roguelike, Story Rich, Steam Cloud …</p>
+          <p class="mini"><b>Kategori:</b> Single-player, Full controller support, Achievements …</p>
+        </div>
+        <div class="card">
+          <h3>Prinsip</h3>
+          <p class="mini">Hanya atribut yang <b>diekspos sebelum rilis</b> — tidak ada data masa depan.</p>
+        </div>
+      </div>
+    </div>
+    <div class="num">06</div>
+  </section>
+
+  <!-- 7 · MODELING -->
+  <section class="slide">
+    <div class="kicker">Modeling &amp; Evaluation</div>
+    <h2>Tiga model, satu pemenang</h2>
+    <table class="metrics">
+      <thead>
+        <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th><th>CV AUC</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Logistic Regression</td><td>0,7159</td><td>0,6783</td><td>0,3991</td><td>0,5025</td><td>0,7506</td><td>0,7462</td></tr>
+        <tr><td>Random Forest</td><td>0,7335</td><td>0,7159</td><td>0,4291</td><td>0,5366</td><td class="win">0,7784</td><td class="win">0,7718</td></tr>
+        <tr class="final"><td>Gradient Boosting ★</td><td class="win">0,7343</td><td>0,6946</td><td class="win">0,4660</td><td class="win">0,5578</td><td>0,7752</td><td>0,7731</td></tr>
+      </tbody>
+    </table>
+    <div class="grid2" style="margin-top: 26px;">
+      <div class="card"><h3>Kenapa Gradient Boosting?</h3><p>Performa <b>setara Random Forest</b>, tetapi ukuran artefak <span class="hl">±177 KB vs puluhan MB</span> — praktis diekspor.</p></div>
+      <div class="card"><h3>Hasil evaluasi akhir</h3><p>ROC-AUC <b>±0,78</b> · F1 <b>±0,56</b> pada data uji — prediksi = <b>estimasi peluang</b>, bukan jaminan.</p></div>
+    </div>
+    <div class="num">07</div>
+  </section>
+
+  <!-- 8 · DEPLOYMENT -->
+  <section class="slide">
+    <div class="kicker">Deployment</div>
+    <h2>Dari Colab ke browser — tanpa server</h2>
+    <div class="pipeline">
+      <div class="pipe"><div class="t">Google Colab</div><div class="d">training &amp; tuning<br />3 algoritma</div></div>
+      <div class="arrow">→</div>
+      <div class="pipe"><div class="t">model.json</div><div class="d">173 KB · 250 pohon<br />fitur + threshold + daun</div></div>
+      <div class="arrow">→</div>
+      <div class="pipe"><div class="t">Web App VueJS</div><div class="d">inferensi pohon<br />100% di browser</div></div>
+      <div class="arrow">→</div>
+      <div class="pipe hot"><div class="t">Skor Peluang</div><div class="d">0–100% + zona<br />+ rekomendasi</div></div>
+    </div>
+    <div class="grid2" style="margin-top: 28px;">
+      <div class="card"><h3>Paritas terverifikasi</h3><p>Logika JavaScript diuji terhadap scikit-learn: <span class="hl">selisih maks 1,59×10⁻⁷</span> — lolos toleransi &lt; 10⁻⁶.</p></div>
+      <div class="card"><h3>Kenapa JSON?</h3><p>Pohon keputusan mudah diserialisasi → model ringan, transparan, dan berjalan <b>offline di mesin pengguna</b>.</p></div>
+    </div>
+    <div class="num">08</div>
+  </section>
+
+  <!-- 9 · SCREENSHOT TAMPILAN -->
+  <section class="slide">
+    <div class="kicker">Demonstrasi · Tampilan</div>
+    <h2>Antarmuka aplikasi</h2>
+    <div class="grid2 wide-left" style="flex: 1; align-items: stretch;">
+      <div class="shot" style="min-height: 0;"><img src="assets/app-fold.png" alt="Tampilan atas aplikasi GamePulse" /></div>
+      <div class="col" style="justify-content: space-between;">
+        <div class="shot" style="flex: 1; min-height: 0;"><img src="assets/app-score.png" alt="Panel skor peluang" style="object-fit: contain; object-position: top center; background: #12051d;" /></div>
+        <div class="cap">Kiri: layar utama · Kanan: panel skor &amp; zona</div>
+      </div>
+    </div>
+    <div class="num">09</div>
+  </section>
+
+  <!-- 10 · SCREENSHOT FORM -->
+  <section class="slide">
+    <div class="kicker">Demonstrasi · Input</div>
+    <h2>Form konsep game</h2>
+    <div class="grid2 wide-left" style="flex: 1; align-items: stretch;">
+      <div class="shot" style="min-height: 0;"><img src="assets/app-form.png" alt="Form input konsep game" /></div>
+      <div class="col">
+        <ul class="bullets">
+          <li><b>Harga</b> &amp; <b>bulan rilis</b></li>
+          <li><b>Platform:</b> Windows / Mac / Linux</li>
+          <li><b>Kelengkapan konten:</b> achievements, bahasa, screenshot, trailer</li>
+          <li><b>Chip genre, tag, kategori</b> — klik untuk memilih, bisa banyak</li>
+          <li>Tanpa tombol kirim — <span class="em">prediksi jalan otomatis</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="num">10</div>
+  </section>
+
+  <!-- 11 · CARA PAKAI -->
+  <section class="slide">
+    <div class="kicker">Demonstrasi · Alur</div>
+    <h2>Cara menjalankan aplikasi</h2>
+    <ol class="steps">
+      <li>Buka aplikasi di <b>browser</b> — tidak perlu install apa pun.</li>
+      <li>Isi konsep: mis. harga <b>$4,99</b>, bulan <b>Juni</b>, centang <b>Windows + Mac</b>.</li>
+      <li>Pilih <b>genre / tag / kategori</b> (klik chip) + isi kelengkapan konten.</li>
+      <li>Baca panel kanan: <b>skor peluang → zona → rekomendasi atribut</b> yang perlu diperkuat.</li>
+      <li>Ubah input lagi — skor bergerak <b>seketika</b>, semua dihitung di browser.</li>
+    </ol>
+    <div class="zone-row" style="margin-top: 22px;">
+      <div class="zone hi"><b>POTENSI TINGGI</b>≥ ambang persentil 60 data latih</div>
+      <div class="zone mid"><b>MENENGAH</b>Perkuat atribut halaman toko dulu</div>
+      <div class="zone lo"><b>RISIKO TINGGI</b>Evaluasi ulang konsep</div>
+    </div>
+    <div class="num">11</div>
+  </section>
+
+  <!-- 12 · PENUTUP -->
+  <section class="slide">
+    <div class="kicker">Penutup</div>
+    <h2>Keterbatasan &amp; rencana lanjutan</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Keterbatasan (jujur)</h3>
+        <p>Dataset tidak memuat <b>wishlist</b> &amp; <b>budget marketing</b> — faktor penting kesuksesan nyata.</p>
+        <p>Prediksi adalah <span class="em">estimasi peluang, bukan jaminan</span>.</p>
+      </div>
+      <div class="card">
+        <h3>Rencana lanjutan</h3>
+        <p class="mini">sentimen ulasan · XGBoost/LightGBM + Optuna · tren genre per tahun · dashboard publisher</p>
+      </div>
+    </div>
+    <div style="margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between;">
+      <div>
+        <div class="logo" style="font-family: 'Bungee', sans-serif; font-size: 54px; text-shadow: 4px 4px 0 rgba(249,115,22,.4);">GAME<span style="color: var(--ember);">PULSE</span></div>
+        <div style="font-size: 21px; color: var(--dim); margin-top: 10px;">CRISP-DM · Gradient Boosting · Web App VueJS</div>
+      </div>
+      <div style="font-family: 'Bungee', sans-serif; font-size: 30px; color: var(--gold); text-align: right;">TERIMA<br />KASIH</div>
+    </div>
+    <div class="num">12</div>
+  </section>
+
+</div>
+
+<div class="hud">
+  <span>← / → untuk navigasi</span>
+  <button id="prev" aria-label="Sebelumnya">‹</button>
+  <span class="counter" id="counter">1 / 12</span>
+  <button id="next" aria-label="Berikutnya">›</button>
+</div>
+
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  let i = 0;
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    location.hash = 'slide-' + (i + 1);
+  }
+  function fit() {
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    document.documentElement.style.setProperty('--s', s);
+  }
+  window.addEventListener('resize', fit);
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.hud')) return;
+    show(i + 1);
+  });
+  fit();
+  const m = location.hash.match(/slide-(\d+)/);
+  show(m ? +m[1] - 1 : 0);
+</script>
+</body>
+</html>
